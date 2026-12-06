@@ -102,3 +102,4 @@ resource privateDnsGroup 'Microsoft.Network/privateEndpoints/privateDnsZoneGroup
 
 output serverFqdn string = server.properties.fullyQualifiedDomainName
 output databaseName string = database.name
+output serverName string = server.name

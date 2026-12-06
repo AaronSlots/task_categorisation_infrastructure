@@ -13,6 +13,7 @@ param entraTenantId string
 param entraApiClientId string
 param entraApiIdentifierUri string
 param swaggerClientId string
+param extraAppSettings object = {}
 
 resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
   name: 'plan-${prefix}'
@@ -41,6 +42,7 @@ resource functionApp 'Microsoft.Web/sites@2024-04-01' = {
     serverFarmId: plan.id
     virtualNetworkSubnetId: subnetId
     httpsOnly: true
+    keyVaultReferenceIdentity: identityId
     siteConfig: {
       minTlsVersion: '1.2'
       cors: {
@@ -75,7 +77,7 @@ resource functionApp 'Microsoft.Web/sites@2024-04-01' = {
 resource functionSettings 'Microsoft.Web/sites/config@2024-04-01' = {
   parent: functionApp
   name: 'appsettings'
-  properties: {
+  properties: union({
     AzureWebJobsStorage__accountName: storageAccountName
     AzureWebJobsStorage__credential: 'managedidentity'
     AzureWebJobsStorage__clientId: identityClientId
@@ -88,7 +90,7 @@ resource functionSettings 'Microsoft.Web/sites/config@2024-04-01' = {
     ENTRA_API_CLIENT_ID: entraApiClientId
     ENTRA_API_APP_ID_URI: entraApiIdentifierUri
     SWAGGER_CLIENT_ID: swaggerClientId
-  }
+  }, extraAppSettings)
 }
 
 output url string = 'https://${functionApp.properties.defaultHostName}'

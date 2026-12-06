@@ -44,6 +44,9 @@ param publicClientRedirectUris array = [
   'http://localhost'
 ]
 
+@description('Extra Function App settings, used by extended deployments that build on this template.')
+param extraAppSettings object = {}
+
 module suffixValidation './modules/suffix-validation.bicep' = {
   name: 'suffix-validation'
   params: {
@@ -148,6 +151,7 @@ module functions './modules/functions.bicep' = {
     entraApiClientId: entra.outputs.apiClientId
     entraApiIdentifierUri: entra.outputs.apiIdentifierUri
     swaggerClientId: entra.outputs.clientId
+    extraAppSettings: extraAppSettings
   }
 }
 
@@ -163,3 +167,5 @@ output sqlDatabaseName string = sql.outputs.databaseName
 output functionIdentityName string = identity.outputs.name
 output functionIdentityClientId string = identity.outputs.clientId
 output functionIdentityPrincipalId string = identity.outputs.principalId
+output prefix string = prefix
+output sqlServerName string = sql.outputs.serverName
