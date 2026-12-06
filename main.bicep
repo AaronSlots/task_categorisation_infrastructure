@@ -47,6 +47,15 @@ param publicClientRedirectUris array = [
 @description('Extra Function App settings, used by extended deployments that build on this template.')
 param extraAppSettings object = {}
 
+@description('Allow work or school accounts from any Microsoft Entra tenant (also set ENTRA_MULTITENANT=true through extraAppSettings).')
+param multiTenant bool = false
+
+@description('Application ID URI of the API. Required for multi-tenant deployments (verified domain); defaults to api://<tenantId>/taskcat-<prefix>.')
+param apiIdentifierUri string = ''
+
+@description('App roles on the API registration that tenants can assign to users.')
+param apiAppRoles array = []
+
 module suffixValidation './modules/suffix-validation.bicep' = {
   name: 'suffix-validation'
   params: {
@@ -130,6 +139,9 @@ module entra './modules/entra.bicep' = {
     functionHostname: functionHostname
     additionalSpaRedirectUris: additionalSpaRedirectUris
     publicClientRedirectUris: publicClientRedirectUris
+    multiTenant: multiTenant
+    apiIdentifierUriOverride: apiIdentifierUri
+    apiAppRoles: apiAppRoles
   }
 }
 

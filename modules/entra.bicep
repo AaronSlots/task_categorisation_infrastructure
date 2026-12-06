@@ -14,17 +14,28 @@ param additionalSpaRedirectUris array
 @description('Redirect URIs for the native clients (MAUI app). Android needs msal<client-id>://auth once the client ID is known.')
 param publicClientRedirectUris array
 
+@description('Allow work or school accounts from any Microsoft Entra tenant. Each customer tenant must then consent to the app.')
+param multiTenant bool = false
+
+@description('Application ID URI of the API. Multi-tenant apps cannot use the tenant-based default; use a verified domain, for example https://contoso.com/taskcat.')
+param apiIdentifierUriOverride string = ''
+
+@description('App roles that tenants can assign to their users (allowedMemberTypes User), for example a role that grants wider visibility in extended deployments.')
+param apiAppRoles array = []
+
 var scopeName = 'access_as_user'
 var scopeId = guid(prefix, scopeName)
-var apiIdentifierUri = 'api://${tenant().tenantId}/taskcat-${prefix}'
+var apiIdentifierUri = empty(apiIdentifierUriOverride) ? 'api://${tenant().tenantId}/taskcat-${prefix}' : apiIdentifierUriOverride
+var signInAudience = multiTenant ? 'AzureADMultipleOrgs' : 'AzureADMyOrg'
 
 resource api 'Microsoft.Graph/applications@v1.0' = {
   uniqueName: 'taskcat-api-${prefix}'
   displayName: 'Task Categorisation API (${prefix})'
-  signInAudience: 'AzureADMyOrg'
+  signInAudience: signInAudience
   identifierUris: [
     apiIdentifierUri
   ]
+  appRoles: apiAppRoles
   api: {
     requestedAccessTokenVersion: 2
     oauth2PermissionScopes: [
@@ -50,7 +61,7 @@ resource apiPrincipal 'Microsoft.Graph/servicePrincipals@v1.0' = {
 resource client 'Microsoft.Graph/applications@v1.0' = {
   uniqueName: 'taskcat-client-${prefix}'
   displayName: 'Task Categorisation clients (${prefix})'
-  signInAudience: 'AzureADMyOrg'
+  signInAudience: signInAudience
   isFallbackPublicClient: true
   spa: {
     redirectUris: union([
