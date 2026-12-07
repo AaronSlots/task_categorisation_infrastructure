@@ -23,6 +23,9 @@ param apiIdentifierUriOverride string = ''
 @description('App roles that tenants can assign to their users (allowedMemberTypes User), for example a role that grants wider visibility in extended deployments.')
 param apiAppRoles array = []
 
+@description('Principal ID of the Function App managed identity. It authenticates as the API app through a federated credential, which the on-behalf-of exchange for Microsoft Graph (calendar) needs; no secret is stored.')
+param functionIdentityPrincipalId string
+
 var scopeName = 'access_as_user'
 var scopeId = guid(prefix, scopeName)
 var apiIdentifierUri = empty(apiIdentifierUriOverride) ? 'api://${tenant().tenantId}/taskcat-${prefix}' : apiIdentifierUriOverride
@@ -36,7 +39,23 @@ resource api 'Microsoft.Graph/applications@v1.0' = {
     apiIdentifierUri
   ]
   appRoles: apiAppRoles
+  // Delegated Calendars.ReadWrite: the API reads and writes the signed-in user's calendar on their behalf.
+  requiredResourceAccess: [
+    {
+      resourceAppId: '00000003-0000-0000-c000-000000000000'
+      resourceAccess: [
+        {
+          id: '1ec239c2-d7c9-4623-a91a-a9775856bb36'
+          type: 'Scope'
+        }
+      ]
+    }
+  ]
   api: {
+    // The clients consent to the API and to its Graph permissions in one prompt.
+    knownClientApplications: [
+      client.appId
+    ]
     requestedAccessTokenVersion: 2
     oauth2PermissionScopes: [
       {
@@ -51,6 +70,16 @@ resource api 'Microsoft.Graph/applications@v1.0' = {
       }
     ]
   }
+}
+
+resource apiManagedIdentity 'Microsoft.Graph/applications/federatedIdentityCredentials@v1.0' = {
+  name: '${api.uniqueName}/function-managed-identity'
+  audiences: [
+    'api://AzureADTokenExchange'
+  ]
+  issuer: '${environment().authentication.loginEndpoint}${tenant().tenantId}/v2.0'
+  subject: functionIdentityPrincipalId
+  description: 'Function App managed identity'
 }
 
 resource apiPrincipal 'Microsoft.Graph/servicePrincipals@v1.0' = {
@@ -72,17 +101,6 @@ resource client 'Microsoft.Graph/applications@v1.0' = {
   publicClient: {
     redirectUris: publicClientRedirectUris
   }
-  requiredResourceAccess: [
-    {
-      resourceAppId: api.appId
-      resourceAccess: [
-        {
-          id: scopeId
-          type: 'Scope'
-        }
-      ]
-    }
-  ]
 }
 
 resource clientPrincipal 'Microsoft.Graph/servicePrincipals@v1.0' = {

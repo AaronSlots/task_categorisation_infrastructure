@@ -63,6 +63,8 @@ After deployment, use the `sqlServerFqdn` output with the [migration runner](../
 
 ## Microsoft Entra
 
+The API app registration requests Graph delegated `Calendars.ReadWrite`, lists the client as a known client application (combined consent) and has a federated credential for the Function App's managed identity, used for the on-behalf-of exchange.
+
 The deployment creates the app registrations with the [Microsoft Graph Bicep extension](https://learn.microsoft.com/graph/templates/overview-bicep-templates-for-graph) (requires a recent Azure CLI/Bicep). The deploying identity needs Microsoft Graph permission to create applications (for example the Application Developer role, or `Application.ReadWrite.All`) in addition to Azure permissions. Registrations are single-tenant and named `taskcat-api-<prefix>` / `taskcat-client-<prefix>`.
 
 - API identifier URI `api://<tenant-id>/taskcat-<prefix>`, scope `access_as_user`, v2 tokens.

@@ -142,6 +142,7 @@ module entra './modules/entra.bicep' = {
     multiTenant: multiTenant
     apiIdentifierUriOverride: apiIdentifierUri
     apiAppRoles: apiAppRoles
+    functionIdentityPrincipalId: identity.outputs.principalId
   }
 }
 
