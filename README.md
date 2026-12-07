@@ -61,6 +61,8 @@ Review the preview and costs before deploying. For production use a separate res
 
 After deployment, use the `sqlServerFqdn` output with the [migration runner](../database/README.md), then provision the Function identity's database user. The Function App receives `SQL_SERVER`, `SQL_DATABASE` and `AZURE_CLIENT_ID`. CORS is not authentication: the [API](../api/README.md) validates the Entra access token on every request and scopes data to the token's user.
 
+Extended deployments can supply `additionalCorsAllowedOrigins` for other browser clients; the customer Static Web App origin remains allowed.
+
 ## Microsoft Entra
 
 The API app registration requests Graph delegated `Calendars.ReadWrite`, lists the client as a known client application (combined consent) and has a federated credential for the Function App's managed identity, used for the on-behalf-of exchange.

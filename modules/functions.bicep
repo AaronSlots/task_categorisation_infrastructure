@@ -7,6 +7,7 @@ param storageAccountName string
 param deploymentContainerUrl string
 param applicationInsightsConnectionString string
 param webHostname string
+param additionalCorsAllowedOrigins array = []
 param sqlServerFqdn string
 param sqlDatabaseName string
 param entraTenantId string
@@ -46,9 +47,9 @@ resource functionApp 'Microsoft.Web/sites@2024-04-01' = {
     siteConfig: {
       minTlsVersion: '1.2'
       cors: {
-        allowedOrigins: [
+        allowedOrigins: union([
           'https://${webHostname}'
-        ]
+        ], additionalCorsAllowedOrigins)
       }
     }
     functionAppConfig: {

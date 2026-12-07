@@ -44,6 +44,9 @@ param publicClientRedirectUris array = [
   'http://localhost'
 ]
 
+@description('Additional origins allowed to call the Function App from a browser.')
+param additionalCorsAllowedOrigins array = []
+
 @description('Extra Function App settings, used by extended deployments that build on this template.')
 param extraAppSettings object = {}
 
@@ -158,6 +161,7 @@ module functions './modules/functions.bicep' = {
     deploymentContainerUrl: storage.outputs.deploymentContainerUrl
     applicationInsightsConnectionString: monitoring.outputs.connectionString
     webHostname: web.outputs.defaultHostname
+    additionalCorsAllowedOrigins: additionalCorsAllowedOrigins
     sqlServerFqdn: sql.outputs.serverFqdn
     sqlDatabaseName: sql.outputs.databaseName
     entraTenantId: entra.outputs.tenantId
